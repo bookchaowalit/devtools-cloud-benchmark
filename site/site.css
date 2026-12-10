@@ -21,11 +21,12 @@ html { scroll-padding-top: 64px; }
 .cb-legend dd { margin: 2px 0 0; color: var(--rs-muted); font-size: 15px; line-height: 1.6; }
 .rs-empty a { color: var(--rs-accent); }
 /* Before the first run: planned target cards with their setup, then one note on how runs start. */
+#latest { margin-top: 12px; }
 .cb-planned .cb-targets { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); }
 .cb-target-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 12px; }
 .cb-pending { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 980px; background: var(--rs-tag-bg); color: var(--rs-tag-fg); font-size: 13px; font-weight: 500; }
 .cb-setup { display: grid; gap: 10px; margin: 0; }
-.cb-setup div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 12px; }
+.cb-setup div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 10px; }
 .cb-setup dt { color: var(--rs-muted); font-size: 14px; font-weight: 600; }
 .cb-setup dd { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
 .cb-note { max-width: var(--rs-measure); margin: 16px 0 0; color: var(--rs-muted); font-size: 15px; line-height: 1.6; }
