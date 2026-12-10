@@ -1,12 +1,13 @@
 // Cloud Benchmark Lab page: reads data.json and shows the latest passing run per target as a card,
-// or an empty state that says how runs start and which targets are planned.
+// or, before the first run, the planned targets with their setup and how runs start.
 (function () {
   const REPO = "https://github.com/bookchaowalit/devtools-cloud-benchmark";
+  // Planned targets, as set in runner/targets.py and the README. Shown as cards while nothing is published.
   const PLANNED = [
-    ["Railway", "ADR-0003-railway.md"],
-    ["Render", "ADR-0004-render.md"],
-    ["Fly.io", "ADR-0005-fly.md"],
-    ["Google Cloud Run", "ADR-0006-cloud-run.md"],
+    { name: "Railway", adr: "ADR-0003-railway.md", size: "Usage-based, 1 replica", artifact: "Builds the Dockerfile itself", idle: "Stays on" },
+    { name: "Render", adr: "ADR-0004-render.md", size: "Starter: 0.5 CPU, 512 MB", artifact: "Same image, by digest", idle: "Stays on" },
+    { name: "Fly.io", adr: "ADR-0005-fly.md", size: "shared-cpu-1x, 512 MB", artifact: "Same image, by digest", idle: "Scales to zero" },
+    { name: "Google Cloud Run", adr: "ADR-0006-cloud-run.md", size: "1 vCPU, 512 MiB, max 1", artifact: "Same image, by digest", idle: "Scales to zero" },
   ];
   const el = (tag, attrs = {}, text) => { const n = document.createElement(tag); Object.assign(n, attrs); if (text !== undefined) n.textContent = text; return n; };
   const fmt = (v, d = 0) => (v === null || v === undefined ? "—" : Number(v).toFixed(d));
@@ -42,19 +43,36 @@
     return li;
   }
 
-  function empty(title, text, withPlan) {
+  function empty(title, text) {
     const box = el("div", { className: "rs-empty" });
     box.append(el("h3", {}, title), el("p", {}, text));
-    if (withPlan) {
-      const list = el("ul", { className: "cb-plan" });
-      for (const [name, file] of PLANNED) {
-        const li = el("li");
-        li.append(el("a", { href: `${REPO}/blob/main/docs/adr/${file}` }, name), " — planned target, ADR proposed");
-        list.append(li);
-      }
-      box.append(list);
-    }
     return box;
+  }
+
+  /** A planned target: its setup now, its numbers after the first run that passes the contract. */
+  function plannedCard(target) {
+    const li = el("li", { className: "cb-target" });
+    const head = el("div", { className: "cb-target-head" });
+    head.append(el("h3", {}, target.name), el("span", { className: "cb-pending" }, "Not measured yet"));
+    const dl = el("dl", { className: "cb-setup" });
+    for (const [label, value] of [["Region", "Singapore"], ["Size", target.size], ["Image", target.artifact], ["When idle", target.idle]]) {
+      const row = el("div");
+      row.append(el("dt", {}, label), el("dd", {}, value));
+      dl.append(row);
+    }
+    const link = el("a", { className: "cb-run", href: `${REPO}/blob/main/docs/adr/${target.adr}` }, `Why ${target.name} (ADR)`);
+    li.append(head, dl, link);
+    return li;
+  }
+
+  function plannedTargets() {
+    const wrap = el("div", { className: "cb-planned" });
+    const note = el("p", { className: "cb-note" },
+      "Each target is deployed, measured and deleted by hand, one run at a time, because every run uses paid cloud resources for a few minutes. A target gets numbers here only after a full run passes the contract.");
+    const list = el("ul", { className: "cb-targets" });
+    PLANNED.forEach((target) => list.append(plannedCard(target)));
+    wrap.append(list, note);
+    return wrap;
   }
 
   /** Latest run per target, in the order targets first appear. */
@@ -73,9 +91,8 @@
       const { runs } = await res.json();
       const latest = latestByTarget(runs);
       if (!latest.length) {
-        status.textContent = "No published runs yet.";
-        box.replaceChildren(empty("No published runs yet",
-          "Runs start by hand from the bench workflow (workflow_dispatch); each one creates paid resources for a few minutes and deletes them, so a schedule waits on the owner's cost decision. A target appears here after its ADR is approved and it has a real run that passed the contract.", true));
+        status.textContent = `No published runs yet. ${PLANNED.length} targets are set up and waiting for their first run.`;
+        box.replaceChildren(plannedTargets());
         return;
       }
       status.textContent = `${latest.length} ${latest.length === 1 ? "target" : "targets"} · latest run ${day(runs[runs.length - 1].started_at)}`;
@@ -84,7 +101,7 @@
       box.replaceChildren(list);
     } catch (error) {
       status.textContent = "The results could not be loaded.";
-      box.replaceChildren(empty("Could not load the results", `${error.message}. Reload the page, or read the raw records in the repository.`, false));
+      box.replaceChildren(empty("Could not load the results", `${error.message}. Reload the page, or read the raw records in the repository.`));
     }
   }
 

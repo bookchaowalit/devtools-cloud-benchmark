@@ -57,12 +57,18 @@ class SiteTest(unittest.TestCase):
         self.assertIn('role="status"', self.html)
         for text in (
             "No published runs yet",
-            "workflow_dispatch",
+            "Not measured yet",
+            "paid cloud resources",
             "ADR-0003-railway.md",
+            "ADR-0004-render.md",
+            "ADR-0005-fly.md",
             "ADR-0006-cloud-run.md",
             "Could not load the results",
         ):
             self.assertIn(text, self.script)
+        # Plain words for readers: no workflow or decision jargon on the page.
+        for jargon in ("workflow_dispatch", "cost decision", "ADR proposed"):
+            self.assertNotIn(jargon, self.script)
 
     def test_errors_above_zero_are_marked(self):
         self.assertIn("dd.dataset.bad", self.script)
