@@ -2,12 +2,13 @@
 // or, before the first run, the planned targets with their setup and how runs start.
 (function () {
   const REPO = "https://github.com/bookchaowalit/devtools-cloud-benchmark";
+  const LOAD_TIMEOUT_MS = 15000;
   // Planned targets, as set in runner/targets.py and the README. Shown as cards while nothing is published.
   const PLANNED = [
-    { name: "Railway", adr: "ADR-0003-railway.md", size: "Usage-based, 1 replica", artifact: "Builds the Dockerfile itself", idle: "Stays on" },
-    { name: "Render", adr: "ADR-0004-render.md", size: "Starter: 0.5 CPU, 512 MB", artifact: "Same image, by digest", idle: "Stays on" },
-    { name: "Fly.io", adr: "ADR-0005-fly.md", size: "shared-cpu-1x, 512 MB", artifact: "Same image, by digest", idle: "Scales to zero" },
-    { name: "Google Cloud Run", adr: "ADR-0006-cloud-run.md", size: "1 vCPU, 512 MiB, max 1", artifact: "Same image, by digest", idle: "Scales to zero" },
+    { name: "Railway", adr: "ADR-0003-railway.md", size: "Usage-based, 1 replica", image: "Built by Railway from the same code", idle: "Stays running" },
+    { name: "Render", adr: "ADR-0004-render.md", size: "Starter: 0.5 CPU, 512 MB", image: "Same prebuilt image as the others", idle: "Stays running" },
+    { name: "Fly.io", adr: "ADR-0005-fly.md", size: "shared-cpu-1x, 512 MB", image: "Same prebuilt image as the others", idle: "Stops when idle" },
+    { name: "Google Cloud Run", adr: "ADR-0006-cloud-run.md", size: "1 vCPU, 512 MiB, max 1", image: "Same prebuilt image as the others", idle: "Stops when idle" },
   ];
   const el = (tag, attrs = {}, text) => { const n = document.createElement(tag); Object.assign(n, attrs); if (text !== undefined) n.textContent = text; return n; };
   const fmt = (v, d = 0) => (v === null || v === undefined ? "—" : Number(v).toFixed(d));
@@ -55,23 +56,26 @@
     const head = el("div", { className: "cb-target-head" });
     head.append(el("h3", {}, target.name), el("span", { className: "cb-pending" }, "Not measured yet"));
     const dl = el("dl", { className: "cb-setup" });
-    for (const [label, value] of [["Region", "Singapore"], ["Size", target.size], ["Image", target.artifact], ["When idle", target.idle]]) {
+    for (const [label, value] of [["Region", "Singapore"], ["Size", target.size], ["Image", target.image], ["When idle", target.idle]]) {
       const row = el("div");
       row.append(el("dt", {}, label), el("dd", {}, value));
       dl.append(row);
     }
-    const link = el("a", { className: "cb-run", href: `${REPO}/blob/main/docs/adr/${target.adr}` }, `Why ${target.name} (ADR)`);
+    const link = el("a", { className: "cb-run", href: `${REPO}/blob/main/docs/adr/${target.adr}` }, `Why ${target.name}`);
     li.append(head, dl, link);
     return li;
   }
 
   function plannedTargets() {
     const wrap = el("div", { className: "cb-planned" });
-    const note = el("p", { className: "cb-note" },
-      "Each target is deployed, measured and deleted by hand, one run at a time, because every run uses paid cloud resources for a few minutes. A target gets numbers here only after a full run passes the contract.");
+    const notes = [
+      "What is measured: how long each target takes to deploy and become ready, response time, load throughput, CPU load and errors. Each is explained below.",
+      "The first results appear here, one card per target, with a link to its full run record.",
+      "Each target is started, measured and deleted by hand, one at a time, because every run uses paid cloud resources for a few minutes. A target gets numbers only after a full run passes the contract.",
+    ];
     const list = el("ul", { className: "cb-targets" });
     PLANNED.forEach((target) => list.append(plannedCard(target)));
-    wrap.append(list, note);
+    wrap.append(list, ...notes.map((text) => el("p", { className: "cb-note" }, text)));
     return wrap;
   }
 
@@ -82,16 +86,27 @@
     return [...latest.values()];
   }
 
+  /** Fetches data.json, giving up after LOAD_TIMEOUT_MS so the page never waits forever. */
+  async function loadRuns() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), LOAD_TIMEOUT_MS);
+    try {
+      const res = await fetch("data.json", { signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function start() {
     const status = document.getElementById("updated");
     const box = document.getElementById("latest");
     try {
-      const res = await fetch("data.json");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const { runs } = await res.json();
+      const { runs } = await loadRuns();
       const latest = latestByTarget(runs);
       if (!latest.length) {
-        status.textContent = `No published runs yet. ${PLANNED.length} targets are set up and waiting for their first run.`;
+        status.textContent = "Not measured yet. The first run will appear here.";
         box.replaceChildren(plannedTargets());
         return;
       }
@@ -100,8 +115,12 @@
       latest.forEach((run) => list.append(card(run)));
       box.replaceChildren(list);
     } catch (error) {
-      status.textContent = "The results could not be loaded.";
-      box.replaceChildren(empty("Could not load the results", `${error.message}. Reload the page, or read the raw records in the repository.`));
+      const slow = error && error.name === "AbortError";
+      status.textContent = slow ? "The results are taking too long to load." : "The results could not be loaded.";
+      box.replaceChildren(empty(
+        slow ? "Still loading" : "Could not load the results",
+        "Reload the page to try again, or read the raw records in the repository.",
+      ));
     }
   }
 

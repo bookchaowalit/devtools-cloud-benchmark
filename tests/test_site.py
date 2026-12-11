@@ -56,7 +56,7 @@ class SiteTest(unittest.TestCase):
     def test_empty_and_error_states_say_what_happens_next(self):
         self.assertIn('role="status"', self.html)
         for text in (
-            "No published runs yet",
+            "The first run will appear here",
             "Not measured yet",
             "paid cloud resources",
             "ADR-0003-railway.md",
@@ -64,11 +64,30 @@ class SiteTest(unittest.TestCase):
             "ADR-0005-fly.md",
             "ADR-0006-cloud-run.md",
             "Could not load the results",
+            "Not measured yet. The first run will appear here.",
+            "What is measured:",
+            "AbortController",
         ):
             self.assertIn(text, self.script)
         # Plain words for readers: no workflow or decision jargon on the page.
         for jargon in ("workflow_dispatch", "cost decision", "ADR proposed"):
             self.assertNotIn(jargon, self.script)
+
+    def test_visitor_text_has_no_internal_terms(self):
+        visible = re.sub(r"\s+", " ", self.html + self.script)
+        for term in (
+            "digest",
+            "Scales to zero",
+            "(ADR)",
+            "Loading the published runs",
+            "error.message",
+        ):
+            self.assertNotIn(term, visible)
+
+    def test_loading_state_is_bounded_and_has_a_no_script_fallback(self):
+        self.assertIn("LOAD_TIMEOUT_MS", self.script)
+        self.assertIn("AbortError", self.script)
+        self.assertIn("<noscript>", self.html)
 
     def test_errors_above_zero_are_marked(self):
         self.assertIn("dd.dataset.bad", self.script)

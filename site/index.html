@@ -28,13 +28,15 @@
     <header class="rs-head">
       <p class="rs-eyebrow">Benchmark</p>
       <h1>One service, measured on each cloud</h1>
-      <p class="rs-lede">The same container (same commit, same image digest where the provider accepts an image) is deployed to each target in Singapore, held to one instance, checked by a contract, measured from one client, and deleted.</p>
+      <p class="rs-lede">The same container, built from the same commit, is deployed to each target in Singapore (Railway builds its own copy from that commit), held to one instance, checked by a contract, measured from one client, and deleted.</p>
     </header>
 
     <section aria-labelledby="latest-title">
       <div class="rs-section-head"><h2 id="latest-title">Latest run per target</h2></div>
-      <p id="updated" class="rs-count" role="status">Loading the published runs…</p>
-      <div id="latest"></div>
+      <p id="updated" class="rs-count" role="status">Loading results…</p>
+      <div id="latest">
+        <noscript><p class="cb-note">The results load with JavaScript. The planned targets and every run record are in <a href="https://github.com/bookchaowalit/devtools-cloud-benchmark">the repository</a>.</p></noscript>
+      </div>
     </section>
 
     <section aria-labelledby="metrics-title">
@@ -56,7 +58,7 @@
           <li>The client is a GitHub-hosted runner whose location is not controlled, so latency includes that network path. Compare targets within one run, not across runs.</li>
           <li>Sizes are the closest each provider offers, not identical. The size shown is exact.</li>
           <li>One instance is not how you would run production; it isolates the platform, not the autoscaler.</li>
-          <li>Railway builds the Dockerfile itself, so its image digest differs from the others.</li>
+          <li>Railway builds its image itself from the same commit, so its image is not byte-for-byte the same as the others.</li>
           <li>Prices change; cost per run is recorded in each target's ADR with the date it was checked.</li>
         </ul>
       </div>
