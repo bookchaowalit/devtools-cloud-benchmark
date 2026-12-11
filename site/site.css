@@ -31,4 +31,15 @@ html { scroll-padding-top: 64px; }
 .cb-setup dd { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
 .cb-note { max-width: var(--rs-measure); margin: 16px 0 0; color: var(--rs-muted); font-size: 15px; line-height: 1.6; }
 .cb-note + .cb-note { margin-top: 10px; }
+/* Empty comparison table before the first run: metric rows, one column per target, a dash in every cell. */
+.cb-compare { margin-top: 28px; max-width: none; }
+.cb-compare h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+.cb-compare table { width: 100%; }
+.cb-compare :where(th, td) { padding-right: 10px; }
+.cb-compare th { white-space: normal; }
+.cb-compare thead th { color: var(--rs-fg); font-size: 15px; }
+.cb-compare tbody th { color: var(--rs-fg); font-size: 15px; }
+.cb-compare tbody th small { color: var(--rs-muted); font-size: 13px; font-weight: 500; }
+.cb-compare td { color: var(--rs-muted); }
+.cb-compare .cb-note { margin-top: 4px; }
 @media (forced-colors: active) { .cb-target, .cb-pending { border: 1px solid CanvasText; } }
