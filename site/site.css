@@ -30,4 +30,5 @@ html { scroll-padding-top: 64px; }
 .cb-setup dt { color: var(--rs-muted); font-size: 14px; font-weight: 600; }
 .cb-setup dd { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
 .cb-note { max-width: var(--rs-measure); margin: 16px 0 0; color: var(--rs-muted); font-size: 15px; line-height: 1.6; }
+.cb-note + .cb-note { margin-top: 10px; }
 @media (forced-colors: active) { .cb-target, .cb-pending { border: 1px solid CanvasText; } }
