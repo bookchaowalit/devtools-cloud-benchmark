@@ -66,6 +66,51 @@
     return li;
   }
 
+  // Metric rows for the comparison table: the same names and units as the result cards and the legend below.
+  const METRICS = [
+    ["Deploy", "s"], ["Ready", "s"], ["Sequential p50", "ms"], ["Sequential p95", "ms"],
+    ["Load requests/s", ""], ["Load p95", "ms"], ["CPU requests/s", ""], ["Errors", "%"],
+  ];
+
+  /** Empty comparison table: one column per planned target, one row per metric, every cell not measured yet. */
+  function emptyTable() {
+    const wrap = el("div", { className: "cb-compare rs-prose" });
+    const scroll = el("div", { className: "rs-table" });
+    // Focusable and named so keyboard users can scroll it if it is ever wider than the screen.
+    scroll.tabIndex = 0;
+    scroll.setAttribute("role", "region");
+    scroll.setAttribute("aria-label", "Results per target");
+    const table = el("table");
+    table.append(el("caption", { className: "rs-sr" }, "Results per target, not measured yet"));
+    const headRow = el("tr");
+    headRow.append(el("th", { scope: "col" }, "Metric"));
+    PLANNED.forEach((target) => headRow.append(el("th", { scope: "col" }, target.name)));
+    const thead = el("thead");
+    thead.append(headRow);
+    const tbody = el("tbody");
+    for (const [label, unit] of METRICS) {
+      const row = el("tr");
+      const th = el("th", { scope: "row" }, label);
+      if (unit) th.append(el("small", {}, ` (${unit})`));
+      row.append(th);
+      PLANNED.forEach(() => {
+        const td = el("td");
+        td.append(el("span", { className: "cb-dash" }, "—"), el("span", { className: "rs-sr" }, "Not measured yet"));
+        td.firstChild.setAttribute("aria-hidden", "true");
+        row.append(td);
+      });
+      tbody.append(row);
+    }
+    table.append(thead, tbody);
+    scroll.append(table);
+    wrap.append(
+      el("h3", {}, "How the results will compare"),
+      scroll,
+      el("p", { className: "cb-note" }, "— means not measured yet. The numbers appear here after the first run."),
+    );
+    return wrap;
+  }
+
   function plannedTargets() {
     const wrap = el("div", { className: "cb-planned" });
     const notes = [
@@ -75,7 +120,7 @@
     ];
     const list = el("ul", { className: "cb-targets" });
     PLANNED.forEach((target) => list.append(plannedCard(target)));
-    wrap.append(list, ...notes.map((text) => el("p", { className: "cb-note" }, text)));
+    wrap.append(list, emptyTable(), ...notes.map((text) => el("p", { className: "cb-note" }, text)));
     return wrap;
   }
 

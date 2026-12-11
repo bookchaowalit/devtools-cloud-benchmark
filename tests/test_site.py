@@ -73,6 +73,29 @@ class SiteTest(unittest.TestCase):
         for jargon in ("workflow_dispatch", "cost decision", "ADR proposed"):
             self.assertNotIn(jargon, self.script)
 
+    def test_empty_comparison_table_uses_the_card_metrics_and_no_numbers(self):
+        for text in (
+            "function emptyTable()",
+            "How the results will compare",
+            "after the first run",
+            'scope: "col"',
+            'scope: "row"',
+        ):
+            self.assertIn(text, self.script)
+        # Every metric row matches a label the result cards already use.
+        for label in (
+            "Deploy",
+            "Ready",
+            "Sequential p50",
+            "Sequential p95",
+            "Load requests/s",
+            "Load p95",
+            "CPU requests/s",
+            "Errors",
+        ):
+            self.assertIn(f'stat("{label}"', self.script)
+            self.assertIn(f'["{label}"', self.script)
+
     def test_visitor_text_has_no_internal_terms(self):
         visible = re.sub(r"\s+", " ", self.html + self.script)
         for term in (
