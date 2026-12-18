@@ -49,7 +49,8 @@ html { scroll-padding-top: 64px; }
 .cb-mark { flex: none; width: 26px; height: 26px; color: var(--cb-sign-fg); }
 .rs-nav ul { gap: 6px; }
 .rs-nav a { min-height: 44px; padding: 0 12px; border: 2px solid transparent; border-radius: 3px; color: var(--cb-sign-fg); font-family: var(--rs-mono); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.rs-nav a::before { content: "\2192"; margin-right: 6px; }
+/* Decorative arrows: the empty alt text after the slash keeps them out of the accessible name (older browsers use the first value). */
+.rs-nav a::before { content: "\2192"; content: "\2192" / ""; margin-right: 6px; }
 .rs-nav a:hover { background: transparent; border-color: var(--cb-sign-fg); }
 .rs-top :focus-visible { outline-color: var(--cb-sign-fg); }
 .rs-plain, .rs-button, .rs-chip, .rs-skip { border-radius: 4px; }
@@ -71,7 +72,7 @@ html { scroll-padding-top: 64px; }
 
 /* Section titles read like taxiway location signs: yellow on black, mono, with a direction arrow. */
 .rs-section-head h2 { display: inline-flex; align-items: center; gap: 10px; font-size: 22px; letter-spacing: -.01em; }
-.rs-section-head h2::before { content: "\2197"; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 3px; background: #1b1f24; color: #ffd23f; font-family: var(--rs-mono); font-size: 17px; font-weight: 700; }
+.rs-section-head h2::before { content: "\2197"; content: "\2197" / ""; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 3px; background: #1b1f24; color: #ffd23f; font-family: var(--rs-mono); font-size: 17px; font-weight: 700; }
 .rs-count { font-family: var(--rs-mono); font-size: 14px; }
 
 /* Footer: the airfield edge. Tarmac in both themes, a row of edge lights on top, links as taxiway signs. */
@@ -141,7 +142,6 @@ html { scroll-padding-top: 64px; }
 @media (forced-colors: active) { .cb-target, .cb-pending { border: 1px solid CanvasText; } .cb-target::before, .cb-target::after, .rs-section-head h2::before { forced-color-adjust: none; } .rs-nav a, .rs-foot a { border-color: LinkText; } }
 @media (max-width: 640px) {
   .rs-top { padding-bottom: 7px; }
-  .rs-nav { margin-left: -12px; }
   .rs-head { padding-top: 32px; }
   .rs-foot a { padding: 0 10px; }
 }
