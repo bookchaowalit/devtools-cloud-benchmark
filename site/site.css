@@ -1,45 +1,147 @@
-/* Cloud Benchmark Lab on the Reader shell (reader-shell.css is a byte-identical copy). */
-@font-face { font-family: "Geist"; src: url("fonts/geist-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { --font-geist-sans: "Geist"; --cb-bad: #b3261e; }
-@media (prefers-color-scheme: dark) { :root { --cb-bad: #ff8a80; } }
+/* Cloud Benchmark Lab on the Reader shell (reader-shell.css is a byte-identical copy).
+ * Sky lanes theme (2026-12-11, round 2): a control-tower bar with taxiway-sign links, one smooth sky behind the whole
+ * page head ending on a full-width runway, an airfield-edge footer with edge lights, one lane colour per provider (not their brand
+ * colours), B612 and B612 Mono (Airbus's cockpit-display faces) and each target card headed by a runway strip.
+ * Contrast (WCAG), light / dark: --rs-fg on the surface 16.2 / 13.6, on the top band 13.0 / 15.8; --rs-muted on the
+ * surface 7.3 / 7.4, on the top band 5.9 / 8.6; --rs-accent links 7.8 / 8.4 on the surface, 6.3 / 9.7 on the top band;
+ * button text on --rs-button 7.8 / 9.7; lane colours on the surface (text and stripes) railway 5.2 / 6.9, render
+ * 5.5 / 8.4, fly 6.0 / 5.9, cloudrun 5.0 / 10.4; --rs-field-line 4.1 / 4.2 (UI needs 3:1); errors 6.5 / 6.9.
+ * The taxiway-sign pill (#ffd23f on #1b1f24) is 12.4 in both themes.
+ */
+@font-face { font-family: "B612"; src: url("fonts/b612-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "B612"; src: url("fonts/b612-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "B612 Mono"; src: url("fonts/b612-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "B612 Mono"; src: url("fonts/b612-mono-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+:root {
+  --rs-bg: #f3f8fc; --rs-surface: #ffffff; --rs-fg: #0f2235; --rs-muted: #45586c; --rs-line: #c9d7e4; --rs-field-line: #6b7f94;
+  --rs-hover: rgb(15 34 53 / 6%); --rs-accent: #0b5394; --rs-button: #0b5394; --rs-button-hover: #0a467d; --rs-on-button: #ffffff;
+  --rs-focus: #0b5394; --rs-tag-bg: #e3edf6; --rs-tag-fg: #2f4a66; --rs-code-bg: #e3edf6; --rs-code-fg: #0f2235; --rs-quote: #0b5394;
+  --rs-font: "B612", "Segoe UI", "Noto Sans Thai", sans-serif;
+  --rs-mono: "B612 Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --cb-sky-1: #a9d3f2; --cb-sky-2: #cfe6f7; --cb-sky-3: #e9f3fb; --cb-sky-accent: #0a4a85; --cb-sky-muted: #34485c;
+  --cb-tower: #1b1f24; --cb-tower-fg: #f2f5f8; --cb-tower-muted: #b9c3cd; --cb-sign-fg: #ffd23f;
+  --cb-tarmac: #2b3440; --cb-paint: #f2f5f8;
+  --cb-lane-railway: #c2410c; --cb-lane-render: #0f766e; --cb-lane-fly: #be185d; --cb-lane-cloudrun: #4d7c0f;
+  --cb-bad: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --rs-bg: #0b1624; --rs-surface: #13243a; --rs-fg: #e8f0f8; --rs-muted: #a3b4c6; --rs-line: #26405e; --rs-field-line: #6f86a0;
+    --rs-hover: rgb(232 240 248 / 7%); --rs-accent: #7cc4ff; --rs-button: #7cc4ff; --rs-button-hover: #a3d5ff; --rs-on-button: #0b1624;
+    --rs-focus: #7cc4ff; --rs-tag-bg: #1d3350; --rs-tag-fg: #c2d3e4; --rs-code-bg: #1d3350; --rs-code-fg: #e8f0f8; --rs-quote: #7cc4ff;
+    --cb-sky-1: #03080f; --cb-sky-2: #0a1a2e; --cb-sky-3: #10243c; --cb-sky-accent: #7cc4ff; --cb-sky-muted: #b4c4d4;
+    --cb-tower: #05080c;
+    --cb-tarmac: #232b35; --cb-paint: #e8edf2;
+    --cb-lane-railway: #fb923c; --cb-lane-render: #2dd4bf; --cb-lane-fly: #f472b6; --cb-lane-cloudrun: #a3e635;
+    --cb-bad: #ff8a80;
+  }
+}
 html, body { margin: 0; background: var(--rs-bg); }
 html { scroll-padding-top: 64px; }
+/* The sky and the runway paint past the content box (border-image outset is ink overflow), so clip sideways. */
+.rs { overflow-x: clip; }
+
+/* Control-tower bar: tarmac in both themes, a dashed yellow taxiway line along its foot, nav links as taxiway signs. */
+.rs-top { background: var(--cb-tower); border-bottom: 0;
+  background-image: repeating-linear-gradient(90deg, var(--cb-sign-fg) 0 22px, transparent 22px 36px); background-size: 100% 3px; background-position: 0 100%; background-repeat: no-repeat; padding-bottom: 3px; }
+.rs-brand { align-items: center; color: var(--cb-tower-fg); font-weight: 700; letter-spacing: -.01em; padding-top: 0; }
+.rs-brand small { color: var(--cb-tower-muted); font-family: var(--rs-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.cb-mark { flex: none; width: 26px; height: 26px; color: var(--cb-sign-fg); }
+.rs-nav ul { gap: 6px; }
+.rs-nav a { min-height: 44px; padding: 0 12px; border: 2px solid transparent; border-radius: 3px; color: var(--cb-sign-fg); font-family: var(--rs-mono); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+/* Decorative arrows: the empty alt text after the slash keeps them out of the accessible name (older browsers use the first value). */
+.rs-nav a::before { content: "\2192"; content: "\2192" / ""; margin-right: 6px; }
+.rs-nav a:hover { background: transparent; border-color: var(--cb-sign-fg); }
+.rs-top :focus-visible { outline-color: var(--cb-sign-fg); }
+.rs-plain, .rs-button, .rs-chip, .rs-skip { border-radius: 4px; }
+
+/* The sky: one smooth gradient that covers the whole page head (eyebrow, title and lede) edge to edge, and ends on
+   the horizon, where a full-width runway strip with a dashed centre line runs under it. */
+.rs-main:has(> .rs-head) { padding-top: 0; }
+.rs-head { position: relative; max-width: none; padding: 56px 0 44px; margin-bottom: 22px;
+  border-image: linear-gradient(180deg, var(--cb-sky-1), var(--cb-sky-2) 70%, var(--cb-sky-3)) fill 0 / / 0 100vmax; }
+.rs-head > * { max-width: var(--rs-measure); }
+.rs-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -22px; height: 22px;
+  border-image: linear-gradient(180deg, var(--cb-tarmac) 0 9px, var(--cb-paint) 9px 11px, var(--cb-tarmac) 11px) fill 0 / / 0 100vmax; }
+.rs-head::before { content: ""; position: absolute; left: 0; right: 0; bottom: -13px; height: 4px; z-index: 1;
+  background: repeating-linear-gradient(90deg, var(--cb-tarmac) 0 14px, transparent 14px 44px); }
+.rs-eyebrow { color: var(--cb-sky-accent); font-family: var(--rs-mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+.rs-head h1 { font-size: clamp(30px, 4.6vw, 50px); letter-spacing: -.02em; }
+.rs-lede { color: var(--cb-sky-muted); font-size: clamp(16px, 2vw, 19px); line-height: 1.6; }
+.rs-main > .rs-head + * { margin-top: 56px; }
+
+/* Section titles read like taxiway location signs: yellow on black, mono, with a direction arrow. */
+.rs-section-head h2 { display: inline-flex; align-items: center; gap: 10px; font-size: 22px; letter-spacing: -.01em; }
+.rs-section-head h2::before { content: "\2197"; content: "\2197" / ""; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 3px; background: #1b1f24; color: #ffd23f; font-family: var(--rs-mono); font-size: 17px; font-weight: 700; }
+.rs-count { font-family: var(--rs-mono); font-size: 14px; }
+
+/* Footer: the airfield edge. Tarmac in both themes, a row of edge lights on top, links as taxiway signs. */
+.rs-foot { width: 100%; margin: 0; padding: 26px max(clamp(16px, 4vw, 32px), calc((100% - 1120px) / 2 + 32px)) 30px; border-top: 0; gap: 6px 10px;
+  background: radial-gradient(circle, var(--cb-sign-fg) 0 3px, transparent 3.5px) 0 8px / 40px 8px repeat-x, var(--cb-tower); }
+.rs-foot a { padding: 0 12px; border: 2px solid var(--cb-sign-fg); border-radius: 3px; color: var(--cb-sign-fg); font-family: var(--rs-mono); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.rs-foot a:hover { color: #1b1f24; background: var(--cb-sign-fg); text-decoration: none; }
+.rs-foot :focus-visible { outline-color: var(--cb-sign-fg); }
+.rs-foot p { margin-top: 10px; color: var(--cb-tower-muted); font-family: var(--rs-mono); font-size: 13px; }
+
+/* Lanes: each provider keeps one colour everywhere it appears (card strip, table column). */
+[data-lane="railway"] { --cb-lane: var(--cb-lane-railway); }
+[data-lane="render"] { --cb-lane: var(--cb-lane-render); }
+[data-lane="fly"] { --cb-lane: var(--cb-lane-fly); }
+[data-lane="cloudrun"] { --cb-lane: var(--cb-lane-cloudrun); }
 
 .cb-targets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.cb-target { min-width: 0; padding: 20px; border: 1px solid var(--rs-line); border-radius: 18px; background: var(--rs-surface); }
-.cb-target h3 { margin: 0; font-size: 20px; font-weight: 600; }
+.cb-target { position: relative; min-width: 0; padding: 44px 20px 16px; border: 1px solid var(--rs-line); border-radius: 6px; background: var(--rs-surface); overflow: hidden; }
+/* Signature: a runway strip heads every card. Threshold bars at the left, a dashed centre line, edge lines in the lane colour. */
+.cb-target::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 22px; border-bottom: 3px solid var(--cb-lane, var(--rs-accent));
+  background:
+    repeating-linear-gradient(180deg, var(--cb-paint) 0 2px, transparent 2px 5px) 10px 50% / 26px 12px no-repeat,
+    repeating-linear-gradient(90deg, var(--cb-paint) 0 16px, transparent 16px 30px) 50px 50% / 100% 2px no-repeat,
+    var(--cb-tarmac); }
+.cb-targets { counter-reset: rwy; }
+.cb-target { counter-increment: rwy; }
+/* Runway designator painted at the far end of each strip: 01, 02, ... (order on the page, not a real runway). */
+.cb-target::after { content: counter(rwy, decimal-leading-zero); position: absolute; top: 3px; right: 10px; color: var(--cb-paint); font-family: var(--rs-mono); font-size: 12px; font-weight: 700; line-height: 16px; letter-spacing: .1em; background: var(--cb-tarmac); padding: 0 4px; }
+.cb-target h3 { margin: 0; font-size: 20px; font-weight: 700; }
+.cb-target h3::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 50%; background: var(--cb-lane, var(--rs-accent)); vertical-align: 2px; }
 .cb-target .cb-size { margin: 2px 0 12px; color: var(--rs-muted); font-size: 14px; }
 .cb-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; }
 .cb-stats div { min-width: 0; }
-.cb-stats dt { color: var(--rs-muted); font-size: 13px; font-weight: 600; }
-.cb-stats dd { margin: 2px 0 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.cb-stats dd small { margin-left: 3px; color: var(--rs-muted); font-size: 13px; font-weight: 500; }
+.cb-stats dt { color: var(--rs-muted); font-size: 13px; font-weight: 700; }
+.cb-stats dd { margin: 2px 0 0; font-family: var(--rs-mono); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cb-stats dd small { margin-left: 3px; color: var(--rs-muted); font-size: 13px; font-weight: 400; }
 .cb-stats dd[data-bad="true"] { color: var(--cb-bad); }
 .cb-run { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: var(--rs-accent); font-size: 15px; }
 .cb-legend { display: grid; gap: 12px; max-width: var(--rs-measure); margin: 0; }
-.cb-legend dt { font-size: 15px; font-weight: 600; }
+.cb-legend dt { font-family: var(--rs-mono); font-size: 15px; font-weight: 700; }
 .cb-legend dd { margin: 2px 0 0; color: var(--rs-muted); font-size: 15px; line-height: 1.6; }
 .rs-empty a { color: var(--rs-accent); }
 /* Before the first run: planned target cards with their setup, then one note on how runs start. */
 #latest { margin-top: 12px; }
 .cb-planned .cb-targets { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); }
 .cb-target-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 12px; }
-.cb-pending { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 980px; background: var(--rs-tag-bg); color: var(--rs-tag-fg); font-size: 13px; font-weight: 500; }
+/* "Not measured yet" reads like a taxiway sign: yellow on black in both themes. */
+.cb-pending { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 3px; background: #1b1f24; color: #ffd23f; font-family: var(--rs-mono); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .cb-setup { display: grid; gap: 10px; margin: 0; }
 .cb-setup div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 10px; }
-.cb-setup dt { color: var(--rs-muted); font-size: 14px; font-weight: 600; }
+.cb-setup dt { color: var(--rs-muted); font-size: 14px; font-weight: 700; }
 .cb-setup dd { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
 .cb-note { max-width: var(--rs-measure); margin: 16px 0 0; color: var(--rs-muted); font-size: 15px; line-height: 1.6; }
 .cb-note + .cb-note { margin-top: 10px; }
 /* Empty comparison table before the first run: metric rows, one column per target, a dash in every cell. */
 .cb-compare { margin-top: 28px; max-width: none; }
-.cb-compare h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+.cb-compare h3 { margin: 0 0 8px; font-size: 20px; font-weight: 700; }
 .cb-compare table { width: 100%; }
 .cb-compare :where(th, td) { padding-right: 10px; }
 .cb-compare th { white-space: normal; }
 .cb-compare thead th { color: var(--rs-fg); font-size: 15px; }
+.cb-compare thead th[data-lane] { border-bottom: 3px solid var(--cb-lane); }
 .cb-compare tbody th { color: var(--rs-fg); font-size: 15px; }
-.cb-compare tbody th small { color: var(--rs-muted); font-size: 13px; font-weight: 500; }
-.cb-compare td { color: var(--rs-muted); }
+.cb-compare tbody th small { color: var(--rs-muted); font-size: 13px; font-weight: 400; }
+.cb-compare td { color: var(--rs-muted); font-family: var(--rs-mono); }
 .cb-compare .cb-note { margin-top: 4px; }
-@media (forced-colors: active) { .cb-target, .cb-pending { border: 1px solid CanvasText; } }
+@media (forced-colors: active) { .cb-target, .cb-pending { border: 1px solid CanvasText; } .cb-target::before, .cb-target::after, .rs-section-head h2::before { forced-color-adjust: none; } .rs-nav a, .rs-foot a { border-color: LinkText; } }
+@media (max-width: 640px) {
+  .rs-top { padding-bottom: 7px; }
+  .rs-head { padding-top: 32px; }
+  .rs-foot a { padding: 0 10px; }
+}

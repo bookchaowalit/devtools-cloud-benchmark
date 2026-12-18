@@ -5,10 +5,10 @@
   const LOAD_TIMEOUT_MS = 15000;
   // Planned targets, as set in runner/targets.py and the README. Shown as cards while nothing is published.
   const PLANNED = [
-    { name: "Railway", adr: "ADR-0003-railway.md", size: "Usage-based, 1 replica", image: "Built by Railway from the same code", idle: "Stays running" },
-    { name: "Render", adr: "ADR-0004-render.md", size: "Starter: 0.5 CPU, 512 MB", image: "Same prebuilt image as the others", idle: "Stays running" },
-    { name: "Fly.io", adr: "ADR-0005-fly.md", size: "shared-cpu-1x, 512 MB", image: "Same prebuilt image as the others", idle: "Stops when idle" },
-    { name: "Google Cloud Run", adr: "ADR-0006-cloud-run.md", size: "1 vCPU, 512 MiB, max 1", image: "Same prebuilt image as the others", idle: "Stops when idle" },
+    { name: "Railway", lane: "railway", adr: "ADR-0003-railway.md", size: "Usage-based, 1 replica", image: "Built by Railway from the same code", idle: "Stays running" },
+    { name: "Render", lane: "render", adr: "ADR-0004-render.md", size: "Starter: 0.5 CPU, 512 MB", image: "Same prebuilt image as the others", idle: "Stays running" },
+    { name: "Fly.io", lane: "fly", adr: "ADR-0005-fly.md", size: "shared-cpu-1x, 512 MB", image: "Same prebuilt image as the others", idle: "Stops when idle" },
+    { name: "Google Cloud Run", lane: "cloudrun", adr: "ADR-0006-cloud-run.md", size: "1 vCPU, 512 MiB, max 1", image: "Same prebuilt image as the others", idle: "Stops when idle" },
   ];
   const el = (tag, attrs = {}, text) => { const n = document.createElement(tag); Object.assign(n, attrs); if (text !== undefined) n.textContent = text; return n; };
   const fmt = (v, d = 0) => (v === null || v === undefined ? "—" : Number(v).toFixed(d));
@@ -26,6 +26,7 @@
   function card(run) {
     const m = run.metrics || {}, spec = run.target_spec || {};
     const li = el("li", { className: "cb-target" });
+    li.dataset.lane = run.target;
     li.append(el("h3", {}, spec.provider || run.target), el("p", { className: "cb-size" }, spec.size || "Size not recorded"));
     const errors = m.load_items?.error_rate;
     const dl = el("dl", { className: "cb-stats" });
@@ -53,6 +54,7 @@
   /** A planned target: its setup now, its numbers after the first run that passes the contract. */
   function plannedCard(target) {
     const li = el("li", { className: "cb-target" });
+    li.dataset.lane = target.lane;
     const head = el("div", { className: "cb-target-head" });
     head.append(el("h3", {}, target.name), el("span", { className: "cb-pending" }, "Not measured yet"));
     const dl = el("dl", { className: "cb-setup" });
@@ -84,7 +86,11 @@
     table.append(el("caption", { className: "rs-sr" }, "Results per target, not measured yet"));
     const headRow = el("tr");
     headRow.append(el("th", { scope: "col" }, "Metric"));
-    PLANNED.forEach((target) => headRow.append(el("th", { scope: "col" }, target.name)));
+    PLANNED.forEach((target) => {
+      const th = el("th", { scope: "col" }, target.name);
+      th.dataset.lane = target.lane;
+      headRow.append(th);
+    });
     const thead = el("thead");
     thead.append(headRow);
     const tbody = el("tbody");
