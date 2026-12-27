@@ -146,4 +146,5 @@ html { scroll-padding-top: 64px; }
   .rs-foot a { padding: 0 10px; }
 }
 /* Until the results are drawn, keep what follows below the screen, so it does not jump (app.js takes data-loading away). */
-@media (scripting: enabled) { #latest[data-loading] { min-height: 100vh; } }
+@media (scripting: enabled) { #latest[data-loading] { min-height: 100vh; animation: cb-let-go 0s 8s forwards; } }
+@keyframes cb-let-go { to { min-height: 0; } } /* app.js did not come: no empty screen is left */
