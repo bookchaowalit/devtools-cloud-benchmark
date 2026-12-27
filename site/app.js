@@ -153,6 +153,7 @@
   async function start() {
     const status = document.getElementById("updated");
     const box = document.getElementById("latest");
+    box.dataset.loading = "fetch";
     try {
       const { runs } = await loadRuns();
       const latest = latestByTarget(runs);

@@ -145,6 +145,9 @@ html { scroll-padding-top: 64px; }
   .rs-head { padding-top: 32px; }
   .rs-foot a { padding: 0 10px; }
 }
-/* Until the results are drawn, keep what follows below the screen, so it does not jump (app.js takes data-loading away). */
-@media (scripting: enabled) { #latest[data-loading] { min-height: 100vh; animation: cb-let-go 0s 8s forwards; } }
-@keyframes cb-let-go { to { min-height: 0; } } /* app.js did not come: no empty screen is left */
+/* Until the results are drawn, keep what follows below the screen, so it does not jump. app.js says "fetch" when it starts
+   and takes data-loading away when it has the results or an error; when it never comes, the room goes after 8 seconds
+   (not reserved with reduced motion, where the reader shell stops that timer). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) { #latest[data-loading=""] { min-height: 100vh; animation: cb-let-go 0s 8s forwards; } }
+#latest[data-loading="fetch"] { min-height: 100vh; }
+@keyframes cb-let-go { to { min-height: 0; } }
