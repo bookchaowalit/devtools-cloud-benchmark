@@ -11,14 +11,14 @@ concurrency:
 jobs:
   # Ruff + mypy + pytest: the contract tests start the real service and a deliberately wrong one.
   python:
-    uses: bookchaowalit/platform-ci-workflows/.github/workflows/ci-python.yml@87dc5e1c7e0416886a6371d5a101bb2ccba38edd # v1.1.1
+    uses: bookchaowalit/platform-ci-workflows/.github/workflows/ci-python.yml@fed89ab002af9e6ae3d4772f4c34c6c4c6d96c21 # v1.8.3
     with:
       python-version: "3.12" # same as the image
       # mypy runs from [tool.mypy]. Ratchet: measured 76.43% on 2026-10-22
       # (ADR-0004: threshold = measured, rounded down).
       coverage-threshold: "76"
   security:
-    uses: bookchaowalit/platform-ci-workflows/.github/workflows/security.yml@493a7f5c322219e61245cf17f1fa34de2c35a22b # v1.6.6
+    uses: bookchaowalit/platform-ci-workflows/.github/workflows/security.yml@fed89ab002af9e6ae3d4772f4c34c6c4c6d96c21 # v1.8.3
   image:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -55,10 +55,10 @@ jobs:
   image-scan:
     # Builds the Dockerfile and scans the image with Trivy (packages inside the image, which the
     # Trivy fs scan cannot see). Blocking: a fixable HIGH/CRITICAL finding fails CI (and so Railway's Wait for CI).
-    uses: bookchaowalit/platform-ci-workflows/.github/workflows/image-scan.yml@b9957cccb3cc202e9e1a08df01924b8270d796df # v1.6.3
+    uses: bookchaowalit/platform-ci-workflows/.github/workflows/image-scan.yml@fed89ab002af9e6ae3d4772f4c34c6c4c6d96c21 # v1.8.3
 
   design-floor:
-    uses: bookchaowalit/platform-ci-workflows/.github/workflows/design-floor.yml@3c5e72882cb0f65269df2903d38c891004f2cdd9 # v1.6.11
+    uses: bookchaowalit/platform-ci-workflows/.github/workflows/design-floor.yml@fed89ab002af9e6ae3d4772f4c34c6c4c6d96c21 # v1.8.3
     with:
       working-directory: site
       # Static site (Vercel root is site/): the checker serves the committed files, no build step.
