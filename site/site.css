@@ -145,3 +145,5 @@ html { scroll-padding-top: 64px; }
   .rs-head { padding-top: 32px; }
   .rs-foot a { padding: 0 10px; }
 }
+/* Until the results are drawn, keep what follows below the screen, so it does not jump (app.js takes data-loading away). */
+@media (scripting: enabled) { #latest[data-loading] { min-height: 100vh; } }
