@@ -153,19 +153,23 @@
   async function start() {
     const status = document.getElementById("updated");
     const box = document.getElementById("latest");
+    box.dataset.loading = "fetch";
     try {
       const { runs } = await loadRuns();
       const latest = latestByTarget(runs);
       if (!latest.length) {
         status.textContent = "Not measured yet. The first run will appear here.";
         box.replaceChildren(plannedTargets());
+        delete box.dataset.loading;
         return;
       }
       status.textContent = `${latest.length} ${latest.length === 1 ? "target" : "targets"} · latest run ${day(runs[runs.length - 1].started_at)}`;
       const list = el("ul", { className: "cb-targets" });
       latest.forEach((run) => list.append(card(run)));
       box.replaceChildren(list);
+      delete box.dataset.loading;
     } catch (error) {
+      delete box.dataset.loading;
       const slow = error && error.name === "AbortError";
       status.textContent = slow ? "The results are taking too long to load." : "The results could not be loaded.";
       box.replaceChildren(empty(
